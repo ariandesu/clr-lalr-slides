@@ -1,0 +1,500 @@
+/* Slide surface: all rules are scoped to #stage so the shell never inherits them. */
+#stage {
+  color-scheme: light;
+  --back: #f4f4f5;
+  --bg: #ffffff;
+  --pale: #fafafa;
+  --ink: #09090b;
+  --mute: #71717a;
+  --line: #e4e4e7;
+  --line2: #d4d4d8;
+  --cob: #2563eb;
+  --cobp: #eff6ff;
+  --acc: #ea580c;
+  --accp: #fff7ed;
+  --bad: #dc2626;
+  --badp: #fef2f2;
+  --g0: rgba(255, 237, 213, 0.55);
+  --g1: rgba(219, 234, 254, 0.55);
+  --g2: rgba(252, 231, 243, 0.55);
+  --g3: rgba(220, 252, 231, 0.55);
+  --g4: rgba(254, 249, 195, 0.55);
+  --g5: rgba(237, 233, 254, 0.55);
+  --sh: 0 1px 2px rgba(9, 9, 11, 0.04), 0 8px 24px -16px rgba(9, 9, 11, 0.18);
+  --slide-bg:
+    radial-gradient(circle, rgba(9, 9, 11, 0.11) 1.2px, transparent 1.3px) 0 0/22px 22px,
+    #f8fafc;
+  width: 1280px;
+  height: 720px;
+  background: #f8fafc;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  overflow: hidden;
+  transform-origin: center;
+  color: var(--ink);
+  font: 16px/1.5 "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+}
+#stage * { box-sizing: border-box; min-width: 0; }
+#stage h1, #stage h2, #stage h3 {
+  font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  margin: 0;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+#stage code, #stage .mono, #stage textarea, #stage pre, #stage table, #stage input {
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-variant-ligatures: none;
+}
+
+/* Aceternity "Grid and Dot Backgrounds" (light-theme tuned):
+   https://ui.aceternity.com/components/grid-and-dot-backgrounds
+   .bg-dot-ac is baked into --slide-bg above; the rest are opt-in. Pair
+   with .bg-fade-ac for Aceternity's signature radial edge fade. */
+#stage .bg-grid-ac {
+  background-image:
+    linear-gradient(to right, rgba(9, 9, 11, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 9, 11, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+#stage .bg-grid-sm-ac {
+  background-image:
+    linear-gradient(to right, rgba(9, 9, 11, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 9, 11, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+#stage .bg-dot-ac {
+  background-image: radial-gradient(circle, rgba(9, 9, 11, 0.11) 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+#stage .bg-fade-ac {
+  -webkit-mask-image: radial-gradient(ellipse 65% 65% at 50% 42%, black 35%, transparent 78%);
+  mask-image: radial-gradient(ellipse 65% 65% at 50% 42%, black 35%, transparent 78%);
+}
+
+/* slide frame */
+#stage .slide {
+  position: absolute;
+  inset: 0;
+  padding: 28px 56px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--slide-bg);
+  box-shadow: inset 0 0 48px 16px rgba(248, 250, 252, 0.95);
+}
+#stage .top { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 30px; }
+#stage .kick {
+  font: 600 13px "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--pale);
+  border: 1px solid var(--line);
+  padding: 4px 12px;
+  border-radius: 999px;
+  view-transition-name: kick;
+  width: max-content;
+  box-shadow: 0 1px 1px rgba(9, 9, 11, 0.03);
+}
+#stage .track { display: flex; align-items: center; gap: 6px; font: 600 12px "Geist Variable", ui-sans-serif, system-ui, sans-serif; color: #a1a1aa; }
+#stage .track i { width: 14px; height: 2px; background: var(--line); }
+#stage .track span { display: flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; }
+#stage .track span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--line2); }
+#stage .track .done { color: var(--cob); }
+#stage .track .done::before { background: var(--cob); }
+#stage .track .now { color: #fff; background: var(--cob); }
+#stage .track .now::before { background: #fff; }
+#stage .ttl { font-size: 38px; font-weight: 700; letter-spacing: -0.02em; view-transition-name: ttl; width: max-content; max-width: 100%; }
+#stage .foot { position: absolute; left: 56px; right: 56px; bottom: 14px; display: flex; justify-content: space-between; font: 500 12px "Geist Variable", ui-sans-serif, system-ui, sans-serif; color: #a1a1aa; }
+#stage .body { flex: 1; display: flex; gap: 24px; min-height: 0; }
+#stage .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+#stage .card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: var(--sh);
+}
+#stage .card h3 { font-size: 18px; margin-bottom: 8px; font-weight: 600; }
+#stage .big { font: 700 54px/1 "Geist Variable", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.02em; }
+#stage .mute { color: var(--mute); }
+#stage .acc { color: var(--acc); }
+#stage .bad { color: var(--bad); }
+#stage .cob { color: var(--cob); }
+#stage .it { font-family: "Geist Mono Variable", ui-monospace, monospace; font-size: 16px; line-height: 1.9; }
+#stage .it span { display: inline-block; margin-right: 12px; white-space: nowrap; }
+#stage .k { font-weight: 600; color: var(--cob); }
+#stage .new { background: var(--accp); outline: 2px solid var(--acc); border-radius: 6px; padding: 0 5px; animation: pop 0.5s; }
+@keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+#stage .rise { animation: rise 0.5s both; }
+
+/* title and end slides */
+#stage .cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 44px;
+  align-items: center;
+  padding: 56px 64px 56px 72px;
+  background: var(--slide-bg);
+}
+#stage .cover .ttl { font-size: 60px; line-height: 1.02; width: auto; max-width: 620px; }
+#stage .cover .lead { font-size: 19px; color: var(--mute); max-width: 560px; margin: 18px 0 28px; }
+#stage .cover input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px solid var(--line2);
+  color: var(--ink);
+  font: 600 17px "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  padding: 7px 2px;
+  width: 100%;
+}
+#stage .cover input::placeholder { color: #a1a1aa; font-weight: 500; }
+#stage .cover input:focus { outline: none; border-color: var(--cob); }
+#stage .members { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; max-width: 560px; }
+#stage .hint { margin-top: 30px; font-size: 13px; color: #a1a1aa; }
+#stage .hint kbd {
+  font: 600 12px "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--pale);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  padding: 1px 7px;
+}
+#stage .art {
+  background: var(--pale) radial-gradient(#d4d4d8 1px, transparent 1px) 0 0/20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--sh);
+}
+#stage .art .cap { font: 600 13px "Geist Variable", ui-sans-serif, system-ui, sans-serif; color: var(--mute); margin-top: 6px; }
+#stage .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+#stage .stats div { border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; min-width: 150px; box-shadow: var(--sh); background: var(--bg); }
+#stage .stats b { display: block; font: 700 34px/1.1 "Geist Variable", ui-sans-serif, system-ui, sans-serif; }
+#stage .stats span { font-size: 13px; color: var(--mute); }
+
+/* graph */
+#stage .graph {
+  position: relative;
+  background: var(--pale) radial-gradient(#d4d4d8 1px, transparent 1px) 0 0/20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  flex: none;
+}
+#stage .graph svg { position: absolute; inset: 0; }
+#stage .node {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1.5px solid var(--line2);
+  font: 600 14px "Geist Mono Variable", ui-monospace, monospace;
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.05), 0 4px 10px -6px rgba(9, 9, 11, 0.22);
+}
+#stage .node.hot { border: 2.5px solid var(--acc); background: var(--accp); }
+#stage .node.from { border: 2px dashed var(--acc); }
+
+/* tables */
+#stage table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+#stage th, #stage td {
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 5px 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+#stage th:last-child, #stage td:last-child { border-right: 0; }
+#stage tbody tr:last-child td { border-bottom: 0; }
+#stage th { background: var(--pale); color: var(--mute); font-weight: 500; }
+#stage td.st { font-weight: 700; color: var(--cob); background: var(--pale); }
+#stage td.r { color: var(--mute); }
+#stage td.a { color: var(--cob); font-weight: 700; }
+#stage td.cf { background: var(--badp); color: var(--bad); font-weight: 700; }
+#stage td.hl { outline: 2.5px solid var(--acc); outline-offset: -3px; background: var(--accp); }
+#stage tr.newr td { background: var(--accp); animation: rise 0.45s both; }
+#stage tr.mrg td.st { background: var(--g0); }
+#stage .compact table { font-size: 12px; line-height: 1.25; }
+#stage .compact th, #stage .compact td { padding: 1px 7px; }
+#stage .tw {
+  width: max-content;
+  max-width: 100%;
+  overflow: auto;
+  align-self: flex-start;
+  border-radius: 12px;
+  box-shadow: var(--sh);
+}
+
+/* merge cards */
+#stage .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 10px; align-content: start; }
+#stage .sc {
+  position: relative;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 11px;
+  font: 12px/1.55 "Geist Mono Variable", ui-monospace, monospace;
+  max-height: 118px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
+}
+#stage .cards.roomy { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+#stage .cards.roomy .sc { font-size: 14.5px; max-height: 170px; padding: 12px 14px; }
+#stage .cards.roomy .sc b { font-size: 18px; }
+#stage .sc b { display: block; font-size: 16px; color: var(--cob); }
+#stage .sc .tag {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  font: 600 12px "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.72);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+#stage .ghost { position: absolute; inset: 0; opacity: 0; pointer-events: none; border-radius: 12px; }
+
+/* parse */
+#stage .tape, #stage .stack { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 52px; }
+#stage .tape span, #stage .stack span {
+  position: relative;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line2);
+  background: var(--bg);
+  font: 600 19px "Geist Mono Variable", ui-monospace, monospace;
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.05);
+}
+#stage .tape span:first-child { border-color: var(--acc); background: var(--accp); }
+#stage .stack .stn { background: var(--cob); color: #fff; border-color: var(--cob); }
+#stage .stack .stn:last-child { outline: 3px solid var(--acc); outline-offset: 2px; }
+#stage .act { font: 700 32px/1.1 "Geist Variable", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.01em; }
+
+/* bars */
+#stage .bar {
+  height: 64px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  color: #fff;
+  font: 700 26px "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  box-shadow: var(--sh);
+}
+
+/* code */
+#stage pre {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  background: var(--pale);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 18px;
+  overflow: hidden;
+}
+#stage pre .c { color: var(--mute); }
+#stage pre .h { background: var(--accp); display: inline-block; width: 100%; }
+#stage .code {
+  background: var(--pale);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 0;
+  font: 11px/1.36 "Geist Mono Variable", ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow: hidden;
+}
+#stage .cl { padding: 0 10px 0 44px; text-indent: -44px; }
+#stage .cl span { display: inline-block; width: 34px; text-align: right; margin-right: 10px; color: #a1a1aa; }
+#stage .cl.on { background: var(--accp); box-shadow: inset 3px 0 var(--acc); font-weight: 600; }
+#stage .cl.dim { opacity: 0.35; text-decoration: line-through; }
+
+/* live input */
+#stage #edSlot { width: 100%; }
+#stage #ed { display: flex; flex-direction: column; gap: 8px; }
+#stage #ed label { font-weight: 600; font-size: 14px; }
+#stage #ed textarea, #stage #ed input {
+  width: 100%;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: inset 0 1px 2px rgba(9, 9, 11, 0.03);
+}
+#stage #ed textarea { min-height: 170px; resize: vertical; line-height: 1.55; field-sizing: fixed; }
+#stage #ed textarea:focus, #stage #ed input:focus { outline: 3px solid var(--cobp); border-color: var(--cob); }
+#stage .pre { display: flex; flex-wrap: wrap; gap: 6px; }
+#stage #err { color: var(--bad); font-weight: 600; min-height: 1.4em; font-size: 14px; }
+#stage .live { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-content: start; }
+#stage .live .card { padding: 12px 14px; }
+#stage .live .num { font: 700 40px/1 "Geist Variable", ui-sans-serif, system-ui, sans-serif; animation: pop 0.35s; }
+#stage .chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 600 13px "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  background: var(--bg);
+}
+#stage .mini { font-size: 12.5px; }
+#stage .mini th, #stage .mini td { padding: 2px 6px; }
+
+/* glass surfaces */
+#stage .card,
+#stage .sc,
+#stage .stats div,
+#stage .art,
+#stage .graph,
+#stage .tw,
+#stage .live .card,
+#stage pre,
+#stage .code,
+#stage .tape span:not(:first-child),
+#stage .stack span:not(.stn),
+#stage .kick {
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 8px 32px -12px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* tables stay readable over glass */
+#stage table {
+  background: rgba(255, 255, 255, 0.4);
+  border-color: rgba(255, 255, 255, 0.75);
+}
+#stage th,
+#stage td {
+  border-right-color: rgba(15, 23, 42, 0.08);
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+#stage th,
+#stage td.st {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+/* morph animation: only named groups (kick, ttl, st-*, tk/sp) morph.
+   The root itself swaps instantly — fading old+new bodies over each other
+   caused double-vision text overlap on slides 9 onward (table <-> cards). */
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.3, 0.8, 0.25, 1); }
+/* Snapshots that belong to only one side (a table with no counterpart on the
+   next slide) fade out/in fast instead of smearing across the incoming
+   layout — that smear was the slide-12 glitch. Matched pairs keep gliding
+   via their group; the root itself swaps instantly so text never doubles. */
+::view-transition-old(*) { animation-duration: 0.18s; }
+::view-transition-new(*) { animation-duration: 0.25s; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+/* Cross-slide jumps (see engine.js go()): flatten inline-named elements
+   (state cards, chips, code blocks…) into the root snapshot so outgoing
+   cards can't smear over the incoming layout. Stylesheet-named shared
+   chrome (kick, ttl) keeps gliding. */
+#stage.cutover [style*="view-transition-name"] { view-transition-name: none !important; }
+/* Designed entrances for single-step slides whose body would otherwise pop
+   in while the chrome glides. */
+#stage .enter-a { animation: rise 0.5s cubic-bezier(0.3,0.8,0.25,1) both; }
+#stage .enter-b { animation: rise 0.5s 0.08s cubic-bezier(0.3,0.8,0.25,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* code font: show -> == != as typed (no joined symbols) */
+#stage .it, #stage .code, #stage .sc, #stage .node, #stage .tape span, #stage .stack span,
+#stage pre, #stage table, #stage code, #stage .mono, #stage .act, #stage svg text,
+#stage #ed textarea, #stage #ed input,
+.deck-editor, .deck-editor * {
+  font-variant-ligatures: none !important;
+}
+
+/* course title card (slide 1): white page, title on top, card with side shadows */
+#stage .titlecard {
+  background: #fff;
+  box-shadow: none;
+  padding: 0;
+  display: block;
+}
+#stage .titlecard .tc-title {
+  position: absolute;
+  top: 80px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 700 25px/1.2 "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0;
+  color: #000;
+}
+#stage .titlecard .tc-card {
+  position: absolute;
+  left: 92px;
+  right: 94px;
+  top: 120px;
+  bottom: 0;
+  background: #fff;
+  box-shadow: -14px 0 22px -14px rgba(0, 0, 0, 0.35), 14px 0 22px -14px rgba(0, 0, 0, 0.35);
+}
+#stage .titlecard .tc-left {
+  position: absolute;
+  left: 41px;
+  top: 98px;
+  width: 620px;
+  color: #000;
+}
+#stage .titlecard .tc-sec { font: 700 24px/1.25 "Geist Variable", ui-sans-serif, system-ui, sans-serif; }
+#stage .titlecard .tc-by { margin-top: 12px; }
+#stage .titlecard .tc-name { font: 400 23px/1.3 "Geist Variable", ui-sans-serif, system-ui, sans-serif; margin-top: 2px; }
+#stage .titlecard .tc-sub { font: 400 19px/1.4 "Geist Variable", ui-sans-serif, system-ui, sans-serif; margin-top: 2px; }
+#stage .titlecard .tc-rows { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+#stage .titlecard .tc-rows div { display: grid; grid-template-columns: 377px auto; align-items: baseline; }
+#stage .titlecard .tc-rows span { font: 400 23px/1.65 "Geist Variable", ui-sans-serif, system-ui, sans-serif; }
+#stage .titlecard .tc-rows span + span { position: relative; top: 12px; }
+#stage .titlecard .tc-logo {
+  position: absolute;
+  right: 66px;
+  top: 34px;
+  height: 476px;
+  width: auto;
+}
+
+/* step tracker: each pill is its own morph group, so when a step turns
+   "now"/"done" its colour crossfades instead of snapping with the root swap.
+   Stylesheet names (not inline) survive the cross-slide .cutover flattening. */
+#stage .track span { view-transition-class: trk; }
+#stage .track span:nth-of-type(1) { view-transition-name: trk1; }
+#stage .track span:nth-of-type(2) { view-transition-name: trk2; }
+#stage .track span:nth-of-type(3) { view-transition-name: trk3; }
+#stage .track span:nth-of-type(4) { view-transition-name: trk4; }
+#stage .track span:nth-of-type(5) { view-transition-name: trk5; }
+#stage .track span:nth-of-type(6) { view-transition-name: trk6; }
+#stage .track span:nth-of-type(7) { view-transition-name: trk7; }
+::view-transition-old(*.trk), ::view-transition-new(*.trk) {
+  animation-duration: 0.5s;
+  animation-timing-function: ease-in-out;
+}
+
+/* slide 1 -> 2 morph: the course title shrinks into the "Group 6" pill and the
+   white card shrinks into the GOTO diagram panel; slide 2's text rises in. */
+#stage .titlecard .tc-title { view-transition-name: kick; }
+#stage .titlecard .tc-card { view-transition-name: art; }
+#stage .intro .art { view-transition-name: art; }
+::view-transition-old(art), ::view-transition-new(art) { animation-duration: 0.45s; }
+#stage .intro > div:first-child > :not(.kick) { animation: rise 0.55s cubic-bezier(0.3, 0.8, 0.25, 1) both; }
+#stage .intro > div:first-child > :nth-child(2) { animation-delay: 0.08s; }
+#stage .intro > div:first-child > :nth-child(3) { animation-delay: 0.16s; }
+#stage .intro > div:first-child > :nth-child(4) { animation-delay: 0.24s; }
