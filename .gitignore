@@ -25,3 +25,4 @@ dist-ssr
 
 # Command Code agent state
 .commandcode/
+.vercel
